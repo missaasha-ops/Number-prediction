@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <title>Jalwa Predictor</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#101827; color:#e5e7eb; padding:20px; }
+    h1 { color:#fff; }
+    textarea { width:100%; min-height:80px; border-radius:8px; padding:10px; border:1px solid #374151; background:#1f2937; color:#fff; }
+    button { margin-top:10px; padding:10px 20px; border:none; border-radius:8px; background:#2563eb; color:#fff; cursor:pointer; font-weight:bold; }
+    button:hover { background:#1d4ed8; }
+    .result { margin-top:15px; padding:12px; border-radius:8px; background:#1e293b; font-size:18px; }
+    .big { color:#22c55e; font-weight:bold; }
+    .small { color:#facc15; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <h1>Jalwa Game Predictor</h1>
+  <p>पिछले नंबर डालें (उदाहरण: 3,5,7,2,9,1,5,5,4)</p>
+  <textarea id="historyInput"></textarea>
+  <button onclick="predict()">Predict Next</button>
+  <div id="out" class="result" style="display:none;"></div>
+
+  <script>
+    function parseHistory(text){
+      const parts = text.split(/[,\\s]+/).map(x=>x.trim()).filter(Boolean);
+      return parts.map(n => parseInt(n,10)).filter(n => !isNaN(n) && n>=0 && n<=9);
+    }
+
+    function predict(){
+      const history = parseHistory(document.getElementById('historyInput').value);
+      const outEl = document.getElementById('out');
+      if(history.length===0){
+        outEl.style.display='block';
+        outEl.innerHTML = "❌ कृपया पहले कुछ नंबर डालें";
+        return;
+      }
+
+      // Frequency method
+      const counts = Array(10).fill(0);
+      history.forEach(n=>counts[n]++);
+      const total = history.length;
+      const probs = counts.map(c=>c/total);
+      const top = probs.map((p,i)=>({n:i,p})).sort((a,b)=>b.p-a.p);
+
+      const nextNum = top[0].n;
+      const type = nextNum<=4 ? "<span class='small'>SMALL</span>" : "<span class='big'>BIG</span>";
+
+      outEl.style.display='block';
+      outEl.innerHTML = `👉 Next Number Prediction: <b>${nextNum}</b><br/>👉 Big/Small: ${type}`;
+    }
+  </script>
+</body>
+</html>
